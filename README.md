@@ -1,36 +1,59 @@
 # Dispa
 
-Dispa is a macOS menu bar app that helps you line up your Mac’s built-in display with an external monitor at a point you choose. Once aligned, Dispa leaves all pointer movement to macOS.
+Dispa lines up two displays at a point you choose, so the pointer crosses between them where the screens physically meet. This fork runs on Linux under Hyprland. The original macOS app is [MichaelYuhe/Dispa](https://github.com/MichaelYuhe/Dispa).
 
-## Build and launch
+## Requirements
 
-You need macOS 14 or later and Xcode or the Xcode Command Line Tools with Swift 5.10 or later. If the command line tools are missing, run `xcode-select --install` and finish the installation first.
+- Hyprland with exactly two enabled displays in extended mode, not mirrored.
+- Python 3.10 or later.
+- PyGObject, GTK 4 and gtk4-layer-shell from your distribution. On Arch:
 
-In Terminal, clone the repository and enter the project folder. Skip this step if you’re already in the repository.
+  ```sh
+  sudo pacman -S python-gobject gtk4 gtk4-layer-shell
+  ```
+
+On Omarchy, Dispa saves each layout through Omarchy's monitor settings, so it survives a restart. On other Hyprland setups, a layout lasts until Hyprland reloads its config.
+
+## Run
+
+Clone the repository and start Dispa from the project root:
 
 ```sh
-git clone https://github.com/MichaelYuhe/Dispa.git
+git clone https://github.com/geovane-gc/Dispa.git
 cd Dispa
+python -m dispa
 ```
 
-Build and open the app from the project root.
+To start Dispa from the app launcher, install the `dispa` command and the desktop entry:
 
 ```sh
-bash scripts/build-app.sh
-open build/Dispa.app
+pipx install --system-site-packages .
+install -Dm644 dispa.desktop ~/.local/share/applications/dispa.desktop
 ```
 
-For later launches, double-click **Dispa.app** in the **build** folder or run `open build/Dispa.app` again. Closing the window leaves Dispa running. Click the crosshair icon in the menu bar to reopen it, or press **⌘Q** while Dispa is active to quit.
+`--system-site-packages` lets the `dispa` command use the PyGObject that your distribution installed. The desktop entry runs `dispa`, so `~/.local/bin` must be on your `PATH`.
+
+## Choose the reference display
+
+Dispa keeps one display in place, the reference, and moves the other. A laptop's built-in panel is always the reference. With two external displays, the window names the current reference. Click **Swap** to use the other display.
 
 ## Align your displays
 
-1. Connect one external monitor. In **System Settings → Displays**, choose **Extended display** and turn off mirroring.
-2. Click **Align**. Move the pointer to the edge of the external monitor closest to your Mac.
-3. Match the guide on the external monitor to the crosshair on your Mac. Use the arrow keys or scroll to move the crosshair. Press **Space** to center it.
-4. Click to apply the layout or press **Esc** to cancel. Use **Undo** in the main window to restore the previous layout.
+1. Click **Align**. Both displays dim, and the pointer moves to the center of the display that will move.
+2. On the reference display, a crosshair marks a point. Move it with the arrow keys or the scroll wheel. Press **Space** to center it.
+3. On the other display, move the pointer to the edge nearest the reference display. A guide line follows the pointer along that edge.
+4. Line up the guide with the crosshair, then click. Dispa moves the display so the two lines meet. Press **Esc** to cancel.
+
+To restore the previous layout, click **Undo** or press **Ctrl+Z**.
 
 ## Save and reuse a layout
 
-Under **Mac Position**, click **Click to save** on the highlighted card. The labels describe where your **Mac** sits relative to the monitor. For example, choose **Below** when the monitor is above your Mac.
+Under **Position**, which carries the reference display's name, click **Click to save** on the highlighted card. The cards describe where the reference display sits relative to the other display. For example, choose **Below** when the other display is above the reference.
 
-Dispa remembers one layout each for **Left**, **Below**, and **Right**. When you reconnect the monitor, click a saved card to apply it.
+Dispa remembers one layout each for **Left**, **Below** and **Right**, for each pair of displays. When you reconnect the displays, click a saved card to apply it. Layouts are stored in `~/.config/dispa/layouts.json`.
+
+## Test
+
+```sh
+python -m unittest discover
+```
