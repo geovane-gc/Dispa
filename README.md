@@ -2,6 +2,8 @@
 
 Dispa lines up two displays at a point you choose, so the pointer crosses between them where the screens physically meet. This fork runs on Linux under Hyprland and on Windows 10 and 11. The original macOS app is [MichaelYuhe/Dispa](https://github.com/MichaelYuhe/Dispa).
 
+**Download for Windows:** [Dispa-Setup-0.1.0.exe](https://github.com/geovane-gc/Dispa/releases/download/v0.1.0/Dispa-Setup-0.1.0.exe) or the [portable zip](https://github.com/geovane-gc/Dispa/releases/download/v0.1.0/Dispa-0.1.0-windows-portable.zip). Other versions are on the [releases page](https://github.com/geovane-gc/Dispa/releases). On Linux, follow [Run](#run).
+
 <p align="center"><img src="docs/screenshots/main-window.png" width="410" alt="Dispa's main window: an Align button, three cards to save a layout for Left, Below and Right, and an Undo button"></p>
 
 ## Requirements
