@@ -43,6 +43,7 @@ jobs:
           python -m pip install pyinstaller==6.11.1
           pyinstaller --noconfirm --onedir --windowed --name Dispa --paths . packaging/windows/dispa_entry.py
           if (-not (Test-Path dist\Dispa\Dispa.exe)) { throw "PyInstaller did not produce dist\Dispa\Dispa.exe" }
+          Copy-Item LICENSE dist\Dispa\LICENSE.txt
 
       - name: Find or install Inno Setup
         run: |
