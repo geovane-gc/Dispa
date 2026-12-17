@@ -1,6 +1,6 @@
 """Value types shared by the whole app.
 
-Everything is in Hyprland's logical layout space: top-left origin, +y down.
+Everything is in one desktop coordinate space: top-left origin, +y down.
 """
 
 import math
@@ -95,6 +95,7 @@ class Display:
     physical_mm: tuple[int, int]
     scale: float
     transform: int
+    is_primary: bool = False  # the desktop origin is pinned to it, so it cannot be moved
 
     @property
     def origin(self) -> tuple[int, int]:

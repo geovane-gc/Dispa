@@ -1,18 +1,22 @@
 # Dispa
 
-Dispa lines up two displays at a point you choose, so the pointer crosses between them where the screens physically meet. This fork runs on Linux under Hyprland. The original macOS app is [MichaelYuhe/Dispa](https://github.com/MichaelYuhe/Dispa).
+Dispa lines up two displays at a point you choose, so the pointer crosses between them where the screens physically meet. This fork runs on Linux under Hyprland and on Windows 10 and 11. The original macOS app is [MichaelYuhe/Dispa](https://github.com/MichaelYuhe/Dispa).
 
 ## Requirements
 
-- Hyprland with exactly two enabled displays in extended mode, not mirrored.
+- Exactly two enabled displays in extended mode, not mirrored.
 - Python 3.10 or later.
-- PyGObject, GTK 4 and gtk4-layer-shell from your distribution. On Arch:
+- Linux only: Hyprland, and PyGObject, GTK 4 and gtk4-layer-shell from your distribution. On Arch:
 
   ```sh
   sudo pacman -S python-gobject gtk4 gtk4-layer-shell
   ```
 
-On Omarchy, Dispa saves each layout through Omarchy's monitor settings, so it survives a restart. On other Hyprland setups, a layout lasts until Hyprland reloads its config.
+- Windows only: tkinter, which the python.org installer includes. Dispa needs no other packages.
+
+Linux only: on Omarchy, Dispa saves each layout through Omarchy's monitor settings, so it survives a restart. On other Hyprland setups, a layout lasts until Hyprland reloads its config.
+
+Windows only: Windows keeps the layout in its display settings, so it survives a restart.
 
 ## Run
 
@@ -24,7 +28,9 @@ cd Dispa
 python -m dispa
 ```
 
-To start Dispa from the app launcher, install pipx, then the `dispa` command and the desktop entry. On Arch:
+On Windows, run `py -m dispa` instead of `python -m dispa`. Run `pythonw -m dispa` to start it without a console window.
+
+Linux only: to start Dispa from the app launcher, install pipx, then the `dispa` command and the desktop entry. On Arch:
 
 ```sh
 sudo pacman -S python-pipx
@@ -37,6 +43,8 @@ install -Dm644 dispa.desktop ~/.local/share/applications/dispa.desktop
 ## Choose the reference display
 
 Dispa keeps one display in place, the reference, and moves the other. A laptop's built-in panel is always the reference. With two external displays, the window names the current reference. Click **Swap** to use the other display.
+
+Windows only: Windows keeps the primary display at the top left corner of the desktop, so it cannot move. When the display to move is the primary display, Dispa moves the other display instead, which gives the same result.
 
 ## Align your displays
 
@@ -51,7 +59,7 @@ To restore the previous layout, click **Undo** or press **Ctrl+Z**.
 
 Under **Position**, which carries the reference display's name, click **Click to save** on the highlighted card. The cards describe where the reference display sits relative to the other display. For example, choose **Below** when the other display is above the reference.
 
-Dispa remembers one layout each for **Left**, **Below** and **Right**, for each pair of displays. When you reconnect the displays, click a saved card to apply it. Layouts are stored in `~/.config/dispa/layouts.json`.
+Dispa remembers one layout each for **Left**, **Below** and **Right**, for each pair of displays. When you reconnect the displays, click a saved card to apply it. Layouts are stored in `~/.config/dispa/layouts.json`, which on Windows is `.config\dispa\layouts.json` in your user folder.
 
 ## Test
 

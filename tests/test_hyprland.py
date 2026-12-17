@@ -3,7 +3,8 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from dispa.hyprland import BackendError, Hyprland, parse_monitors
+from dispa.core.errors import BackendError
+from dispa.hyprland import Hyprland, parse_monitors
 
 FIXTURE = Path(__file__).parent / "fixtures" / "hyprctl_monitors.json"
 

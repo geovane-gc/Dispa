@@ -24,10 +24,13 @@ class VisualAlignment:
 
     @property
     def positions(self) -> tuple[tuple[int, int], tuple[int, int]]:
-        """Desktop origins `(reference, target)`. The reference never moves."""
+        """Desktop origins `(reference, target)`. The reference stays put, unless the target is the
+        primary display, which is pinned: then the reference moves around it."""
         # Round the relative offset once, independently of the reference's own origin.
         local = self.reference.moved_to((0, 0))
         x, y = compute_origin(local, self.target, self.spec)
+        if self.target.is_primary:
+            return ((self.target.x - x, self.target.y - y), self.target.origin)
         return (self.reference.origin, (self.reference.x + x, self.reference.y + y))
 
     @property

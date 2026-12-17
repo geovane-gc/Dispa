@@ -1,14 +1,14 @@
-"""Application state and actions. No GTK: the UI observes it through `listeners`."""
+"""Application state and actions. No toolkit: the UI observes it through `listeners`."""
 
 from pathlib import Path
 from typing import Callable, Optional, Protocol
 
 from .core.alignment import VisualAlignment
 from .core.calibration import EdgeCalibration
+from .core.errors import BackendError
 from .core.geometry import infer_spec
 from .core.memory import SLOTS, LayoutMemory, pair_key
 from .core.models import AlignmentSpec, Display, RelativeEdge
-from .hyprland import BackendError
 
 UNDO_LIMIT = 20
 
@@ -160,17 +160,18 @@ class AppModel:
             self.notify()
             return
         positions = VisualAlignment(reference, target, spec).positions
+        moving, origin = (reference, positions[0]) if target.is_primary else (target, positions[1])
         try:
-            if target.origin != positions[1]:
-                self._write({target.name: positions[1]})
-            # A successful alignment only moves the target. Leave the pointer where the user put it.
+            if moving.origin != origin:
+                self._write({moving.name: origin})
+            # A successful alignment only moves one display. Leave the pointer where the user put it.
             if self.calibration is not None:
                 self.overlay.close(restore_pointer=False)
                 self.calibration = None
             reference, target = self.reference_display, self.target_display
             if (reference.origin, target.origin) != positions:
                 self._calibrated_spec = None
-                self.error = "Hyprland applied a different layout. Try again."
+                self.error = f"{self.backend.name} applied a different layout. Try again."
             else:
                 self._calibrated_spec = spec
                 self.error = None

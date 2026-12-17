@@ -1,0 +1,28 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unittest:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the tests
+        run: python -m unittest discover -s tests -t .
+      - name: Read the runner's displays with the Windows backend (applies nothing)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: >
+          python -c "from dispa.windows import Windows, enable_dpi_awareness, load_user32;
+          user32 = load_user32(); enable_dpi_awareness(user32);
+          displays = Windows(user32).displays(); print(len(displays), 'display(s)');
+          [print(d) for d in displays]"

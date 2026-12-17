@@ -5,7 +5,7 @@ import math
 
 from gi.repository import Gdk, GLib, Gtk, Gtk4LayerShell as LayerShell, Pango, PangoCairo
 
-from ..hyprland import BackendError
+from ..core.errors import BackendError
 
 # Screen pixels of smooth scrolling that move the crosshair by one step.
 SMOOTH_SCROLL_PIXELS_PER_STEP = 30
