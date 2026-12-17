@@ -24,9 +24,10 @@ cd Dispa
 python -m dispa
 ```
 
-To start Dispa from the app launcher, install the `dispa` command and the desktop entry:
+To start Dispa from the app launcher, install pipx, then the `dispa` command and the desktop entry. On Arch:
 
 ```sh
+sudo pacman -S python-pipx
 pipx install --system-site-packages .
 install -Dm644 dispa.desktop ~/.local/share/applications/dispa.desktop
 ```
