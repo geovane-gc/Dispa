@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Dispa
+Comment=Line up two displays at a point you choose
+Exec=dispa
+Icon=preferences-desktop-display
+Terminal=false
+Categories=Settings;HardwareSettings;
+StartupWMClass=dev.dispa.Dispa

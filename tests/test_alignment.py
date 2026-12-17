@@ -1,0 +1,33 @@
+import unittest
+
+from dispa.core.alignment import VisualAlignment
+from dispa.core.models import AlignmentSpec, RelativeEdge
+
+from .support import laptop, monitor27
+
+
+class VisualAlignmentTests(unittest.TestCase):
+    def test_offset_and_positions_for_each_edge(self):
+        for edge, offset, target in [
+            (RelativeEdge.RIGHT, -162, (1728, -162)),
+            (RelativeEdge.LEFT, -162, (-2560, -162)),
+            (RelativeEdge.BOTTOM, -416, (-416, 1117)),
+            (RelativeEdge.TOP, -416, (-416, -1440)),
+        ]:
+            pair = VisualAlignment(laptop(), monitor27(), AlignmentSpec(edge))
+            self.assertEqual((pair.offset, pair.positions), (offset, ((0, 0), target)), edge)
+
+    def test_positions_follow_the_reference_origin_and_never_move_it(self):
+        pair = VisualAlignment(laptop(40, 30), monitor27(), AlignmentSpec(RelativeEdge.RIGHT, 0.0, 0.0))
+        self.assertEqual(pair.positions, ((40, 30), (40 + 1728, 30)))
+
+    def test_matches_layout_only_when_target_is_where_the_spec_puts_it(self):
+        spec = AlignmentSpec(RelativeEdge.RIGHT)
+        placed = monitor27().moved_to((1728, -162))
+        self.assertTrue(VisualAlignment(laptop(), placed, spec).matches_layout)
+        self.assertFalse(VisualAlignment(laptop(), placed.moved_to((1728, -161)), spec).matches_layout)
+        self.assertFalse(VisualAlignment(laptop(1, 0), placed, spec).matches_layout)
+
+
+if __name__ == "__main__":
+    unittest.main()

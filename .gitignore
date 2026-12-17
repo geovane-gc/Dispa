@@ -1,33 +1,8 @@
-# Swift Package Manager
-.build/
-.swiftpm/
-
-# App bundle build output (scripts/build-app.sh)
+__pycache__/
+*.egg-info/
 build/
-
-# Xcode
-*.xcodeproj
-*.xcworkspace
-xcuserdata/
-DerivedData/
-*.xcuserstate
-*.moved-aside
-*.pbxuser
-*.mode1v3
-*.mode2v3
-*.perspectivev3
-*.xccheckout
-*.xcscmblueprint
-
-# Debugging symbols
-*.dSYM/
-*.dSYM
-
-# macOS
-.DS_Store
-.AppleDouble
-.LSOverride
-._*
+dist/
+.venv/
 
 # Editors
 .vscode/
