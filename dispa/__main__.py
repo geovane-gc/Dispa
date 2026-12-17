@@ -5,6 +5,9 @@ LAYER_SHELL = "libgtk4-layer-shell.so.0"
 
 
 def main():
+    if sys.platform == "win32":
+        from .app_windows import main as run_windows
+        return run_windows()
     # gtk4-layer-shell must load before libwayland-client, which Python's gi imports pull in.
     preload = os.environ.get("LD_PRELOAD", "")
     if "gtk4-layer-shell" not in preload:

@@ -94,7 +94,8 @@ class EdgeCalibration:
     def can_apply(spec: AlignmentSpec, reference: Display, target: Display) -> bool:
         """Fractions are invariant to logical resolution changes. Refuse a layout whose shared edge
         would be too short, because the minimum shared edge would silently move the chosen line."""
-        if (reference.name == target.name or not 0 <= spec.reference_anchor <= 1
+        if (reference.name == target.name or (reference.is_primary and target.is_primary)
+                or not 0 <= spec.reference_anchor <= 1
                 or not 0 <= spec.target_anchor <= 1
                 or any(d.width <= 0 or d.height <= 0 for d in (reference, target))):
             return False

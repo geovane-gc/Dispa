@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from dispa.core.errors import BackendError
 from dispa.core.models import AlignmentSpec, RelativeEdge
-from dispa.hyprland import BackendError
 from dispa.model import UNDO_LIMIT, AppModel
 
 from .support import display, laptop, monitor27
@@ -11,6 +11,8 @@ from .support import display, laptop, monitor27
 
 class FakeCompositor:
     """Keeps monitor origins like Hyprland does. `honest=False` ignores moves (a compositor that disagrees)."""
+
+    name = "Hyprland"
 
     def __init__(self, *displays):
         self.live = list(displays)
@@ -98,6 +100,17 @@ class ApplyTests(ModelTestCase):
         self.assertEqual(model.undo_stack, [{"HDMI-A-1": (0, 0), "DP-1": (1080, 1060)}])
         self.assertEqual(model.status, "Aligned · HDMI-A-1 on the left")
         self.assertIsNone(model.error)
+
+    def test_a_primary_target_stays_put_and_the_reference_moves(self):
+        model = self.build(laptop(-1728, 323), display("DP-1", 0, 0, 2560, 1440, primary=True))
+        model._apply(AlignmentSpec(RelativeEdge.RIGHT, 0.5, 0.5))
+        self.assertEqual(self.compositor.applied, [{"eDP-1": (-1728, 721 - 559)}])
+        self.assertEqual((model.reference_display.origin, model.target_display.origin), ((-1728, 162), (0, 0)))
+        self.assertEqual(model.undo_stack, [{"eDP-1": (-1728, 323), "DP-1": (0, 0)}])
+        self.assertEqual(model.status, "Aligned · Laptop on the left")
+        self.assertIsNone(model.error)
+        model._apply(AlignmentSpec(RelativeEdge.RIGHT, 0.5, 0.5))
+        self.assertEqual(len(self.compositor.applied), 1)
 
     def test_a_compositor_that_disagrees_is_reported(self):
         model = self.aligned_model()

@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dispa"
 version = "0.1.0"
-description = "Line up two displays at a point you choose (Hyprland)"
+description = "Line up two displays at a point you choose (Hyprland and Windows)"
 requires-python = ">=3.10"
-# PyGObject, GTK 4 and gtk4-layer-shell come from the system packages.
+# Linux: PyGObject, GTK 4 and gtk4-layer-shell come from the system packages. Windows: tkinter ships with Python.
 
 [project.scripts]
 dispa = "dispa.__main__:main"
 
 [tool.setuptools]
-packages = ["dispa", "dispa.core", "dispa.ui"]
+packages = ["dispa", "dispa.core", "dispa.ui", "dispa.tkui"]

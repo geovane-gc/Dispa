@@ -6,16 +6,13 @@ import shutil
 import subprocess
 from typing import Callable, Mapping
 
+from .core.errors import BackendError
 from .core.models import Display, round_half_away
 
 BUILTIN_PREFIXES = ("eDP", "LVDS", "DSI")
 LAYOUT_COMMAND = "omarchy-hyprland-monitor-layout"
 CONNECTOR = re.compile(r"^[A-Za-z0-9._-]+$")
 CURSOR_POSITION = re.compile(r"^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$")
-
-
-class BackendError(Exception):
-    pass
 
 
 def parse_monitors(payload: str) -> list[Display]:
@@ -50,6 +47,8 @@ def parse_monitors(payload: str) -> list[Display]:
 
 
 class Hyprland:
+    name = "Hyprland"
+
     def __init__(self, run: Callable = subprocess.run, which: Callable = shutil.which) -> None:
         self._run = run
         self._which = which

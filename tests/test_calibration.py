@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 
 from dispa.core.alignment import VisualAlignment
 from dispa.core.calibration import CORNER, OUTSIDE, EdgeCalibration, Hit
@@ -78,6 +79,20 @@ class EdgeCalibrationTests(unittest.TestCase):
         a, b = reference_and_target()
         self.assertTrue(EdgeCalibration.can_apply(AlignmentSpec(RelativeEdge.RIGHT, 0.5, 1100 / 1440), a, b))
         self.assertFalse(EdgeCalibration.can_apply(AlignmentSpec(RelativeEdge.LEFT, 0.01, 0.99), a, b))
+
+    def test_a_primary_target_does_not_move_and_a_short_seam_is_not_clamped(self):
+        a, b = laptop(2560, 0), display("DP-1", 0, 0, 2560, 1440, primary=True)
+        chosen = AlignmentSpec(RelativeEdge.RIGHT, 0.5, 1100 / 1440)
+        self.assertTrue(EdgeCalibration.can_apply(chosen, a, b))
+        pair = VisualAlignment(a, b, chosen)
+        self.assertEqual(pair.positions, ((-1728, 542), (0, 0)))
+        unsafe = AlignmentSpec(RelativeEdge.LEFT, 0.01, 0.99)
+        self.assertFalse(EdgeCalibration.can_apply(unsafe, a, b))
+
+    def test_two_primary_displays_cannot_be_aligned(self):
+        a, b = reference_and_target()
+        a, b = replace(a, is_primary=True), replace(b, is_primary=True)
+        self.assertFalse(EdgeCalibration.can_apply(AlignmentSpec(RelativeEdge.RIGHT), a, b))
 
     def test_a_display_cannot_be_aligned_with_itself(self):
         a = laptop()
