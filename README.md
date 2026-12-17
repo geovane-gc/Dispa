@@ -103,3 +103,7 @@ git push origin vX.Y.Z
 ```
 
 The **release** workflow builds the Windows installer and the portable zip, tests the installer, and creates a draft release with `SHA256SUMS`. Review the draft on GitHub, then publish it.
+
+## License
+
+Dispa is released under the [MIT License](LICENSE). The original macOS app is copyright Yuhang, and this fork keeps that notice. The Windows installer installs the license as `LICENSE.txt` next to `Dispa.exe`.
