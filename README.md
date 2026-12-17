@@ -2,6 +2,8 @@
 
 Dispa lines up two displays at a point you choose, so the pointer crosses between them where the screens physically meet. This fork runs on Linux under Hyprland and on Windows 10 and 11. The original macOS app is [MichaelYuhe/Dispa](https://github.com/MichaelYuhe/Dispa).
 
+<p align="center"><img src="docs/screenshots/main-window.png" width="410" alt="Dispa's main window: an Align button, three cards to save a layout for Left, Below and Right, and an Undo button"></p>
+
 ## Requirements
 
 - Exactly two enabled displays in extended mode, not mirrored.
@@ -66,6 +68,14 @@ Windows only: Windows keeps the primary display at the top left corner of the de
 2. On the reference display, a crosshair marks a point. Move it with the arrow keys or the scroll wheel. Press **Space** to center it.
 3. On the other display, move the pointer to the edge nearest the reference display. A guide line follows the pointer along that edge.
 4. Line up the guide with the crosshair, then click. Dispa moves the display so the two lines meet. Press **Esc** to cancel.
+
+Before you click, the two lines usually sit at different heights. Here the crosshair is at 60% of the laptop's height, and the guide follows the pointer along the external display's left edge:
+
+![Alignment overlays on a laptop and an external display. The laptop's horizontal line and the external display's guide are at different heights.](docs/screenshots/align-before.png)
+
+After you click, Dispa moves the external display so that the two lines meet, and the pointer crosses the edge at that height:
+
+![The same overlays after Dispa moved the external display. The two lines now form one straight line across both displays.](docs/screenshots/align-after.png)
 
 To restore the previous layout, click **Undo** or press **Ctrl+Z**.
 
