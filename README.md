@@ -2,6 +2,8 @@
 
 Dispa lines up two displays at a point you choose, so the pointer crosses between them where the screens physically meet. This fork runs on Linux under Hyprland and on Windows 10 and 11. The original macOS app is [MichaelYuhe/Dispa](https://github.com/MichaelYuhe/Dispa).
 
+<p align="center"><img src="docs/screenshots/main-window.png" width="410" alt="Dispa's main window: an Align button, three cards to save a layout for Left, Below and Right, and an Undo button"></p>
+
 ## Requirements
 
 - Exactly two enabled displays in extended mode, not mirrored.
@@ -17,6 +19,20 @@ Dispa lines up two displays at a point you choose, so the pointer crosses betwee
 Linux only: on Omarchy, Dispa saves each layout through Omarchy's monitor settings, so it survives a restart. On other Hyprland setups, a layout lasts until Hyprland reloads its config.
 
 Windows only: Windows keeps the layout in its display settings, so it survives a restart.
+
+## Install on Windows
+
+1. Download `Dispa-Setup-<version>.exe` from the [latest release](https://github.com/geovane-gc/Dispa/releases/latest) and run it. It installs for your user only and needs no administrator rights. To install for all users, choose that option in the first dialog. Tick **Create a desktop shortcut** if you want one.
+2. Windows may show **Windows protected your PC**. This is expected, because Dispa is not signed yet. Click **More info**, then **Run anyway**.
+3. Start Dispa from the Start menu. To remove it, use **Settings > Apps > Installed apps**.
+
+To check the download, download `SHA256SUMS` from the same release and compare the hash it lists for the installer with the one PowerShell prints:
+
+```powershell
+Get-FileHash .\Dispa-Setup-<version>.exe -Algorithm SHA256
+```
+
+If you prefer not to install, download `Dispa-<version>-windows-portable.zip`, extract it anywhere and run `Dispa.exe`. This needs neither Python nor tkinter. To run Dispa from the source code instead, follow **Run** below.
 
 ## Run
 
@@ -53,6 +69,14 @@ Windows only: Windows keeps the primary display at the top left corner of the de
 3. On the other display, move the pointer to the edge nearest the reference display. A guide line follows the pointer along that edge.
 4. Line up the guide with the crosshair, then click. Dispa moves the display so the two lines meet. Press **Esc** to cancel.
 
+Before you click, the two lines usually sit at different heights. Here the crosshair is at 60% of the laptop's height, and the guide follows the pointer along the external display's left edge:
+
+![Alignment overlays on a laptop and an external display. The laptop's horizontal line and the external display's guide are at different heights.](docs/screenshots/align-before.png)
+
+After you click, Dispa moves the external display so that the two lines meet, and the pointer crosses the edge at that height:
+
+![The same overlays after Dispa moved the external display. The two lines now form one straight line across both displays.](docs/screenshots/align-after.png)
+
 To restore the previous layout, click **Undo** or press **Ctrl+Z**.
 
 ## Save and reuse a layout
@@ -66,3 +90,14 @@ Dispa remembers one layout each for **Left**, **Below** and **Right**, for each 
 ```sh
 python -m unittest discover
 ```
+
+## Release
+
+Maintainers: update `version` in `pyproject.toml`, then push a tag named `vX.Y.Z`:
+
+```sh
+git tag vX.Y.Z
+git push origin vX.Y.Z
+```
+
+The **release** workflow builds the Windows installer and the portable zip, tests the installer, and creates a draft release with `SHA256SUMS`. Review the draft on GitHub, then publish it.
