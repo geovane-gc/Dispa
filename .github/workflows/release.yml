@@ -1,0 +1,128 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - ".github/workflows/release.yml"
+      - "packaging/**"
+      - "dispa/**"
+      - "pyproject.toml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Work out the version
+        id: version
+        shell: bash
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")"
+          fi
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([-+.][0-9A-Za-z.-]+)?$'; then
+            echo "::error::'$version' is not a version like 1.2.3"
+            exit 1
+          fi
+          echo "Version: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build the app folder with PyInstaller
+        run: |
+          python -m pip install pyinstaller==6.11.1
+          pyinstaller --noconfirm --onedir --windowed --name Dispa --paths . packaging/windows/dispa_entry.py
+          if (-not (Test-Path dist\Dispa\Dispa.exe)) { throw "PyInstaller did not produce dist\Dispa\Dispa.exe" }
+
+      - name: Find or install Inno Setup
+        run: |
+          $candidates = @(
+            (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source,
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles}\Inno Setup 6\ISCC.exe"
+          )
+          $iscc = $candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+          if (-not $iscc) {
+            Write-Host "ISCC.exe not found on the runner, installing Inno Setup with choco"
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw "choco install innosetup failed with exit code $LASTEXITCODE" }
+            $iscc = $candidates[1], $candidates[2] | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) { throw "ISCC.exe is still missing after the install" }
+          Write-Host "Using $iscc"
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build the installer, the portable zip and the checksums
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          & $env:ISCC "/DAppVersion=$env:VERSION" packaging\windows\dispa.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          Compress-Archive -Path dist\Dispa -DestinationPath "release\Dispa-$env:VERSION-windows-portable.zip"
+          $sums = Get-ChildItem release -File | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+          [IO.File]::WriteAllText((Join-Path (Resolve-Path release).Path "SHA256SUMS"), ($sums -join "`n") + "`n")
+          Get-Content release\SHA256SUMS
+
+      - name: Smoke test the installer
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $installer = (Resolve-Path "release\Dispa-Setup-$env:VERSION.exe").Path
+          $dir = Join-Path $env:LOCALAPPDATA "Programs\Dispa"
+
+          $install = Start-Process $installer -ArgumentList "/VERYSILENT", "/CURRENTUSER", "/NORESTART", "/SUPPRESSMSGBOXES" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Silent install exited with code $($install.ExitCode)" }
+          if (-not (Test-Path "$dir\Dispa.exe")) {
+            Get-ChildItem -Recurse $env:LOCALAPPDATA\Programs | Select-Object -First 50 FullName
+            throw "$dir\Dispa.exe is missing after the silent install"
+          }
+          Write-Host "Installed to $dir"
+
+          $app = Start-Process "$dir\Dispa.exe" -PassThru
+          Start-Sleep -Seconds 5
+          $app.Refresh()
+          if ($app.HasExited) { throw "Dispa.exe exited within 5 seconds with code $($app.ExitCode)" }
+          Write-Host "Dispa.exe is still running after 5 seconds (pid $($app.Id))"
+          Stop-Process -Id $app.Id -Force
+          $app.WaitForExit()
+
+          # The Inno uninstaller copies itself to a temp folder and relaunches, so -Wait returns early: poll for the folder.
+          Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT", "/NORESTART" -Wait
+          $deadline = (Get-Date).AddSeconds(60)
+          while ((Test-Path $dir) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
+          if (Test-Path $dir) { throw "$dir is still there 60 seconds after the silent uninstall" }
+          Write-Host "Uninstalled: $dir is gone"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dispa-windows
+          path: release/*
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dispa-windows
+          path: release
+      - name: Create the draft release
+        run: gh release create "$TAG" release/* --draft --verify-tag --generate-notes

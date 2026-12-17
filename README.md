@@ -18,6 +18,20 @@ Linux only: on Omarchy, Dispa saves each layout through Omarchy's monitor settin
 
 Windows only: Windows keeps the layout in its display settings, so it survives a restart.
 
+## Install on Windows
+
+1. Download `Dispa-Setup-<version>.exe` from the [latest release](https://github.com/geovane-gc/Dispa/releases/latest) and run it. It installs for your user only and needs no administrator rights. To install for all users, choose that option in the first dialog. Tick **Create a desktop shortcut** if you want one.
+2. Windows may show **Windows protected your PC**. This is expected, because Dispa is not signed yet. Click **More info**, then **Run anyway**.
+3. Start Dispa from the Start menu. To remove it, use **Settings > Apps > Installed apps**.
+
+To check the download, download `SHA256SUMS` from the same release and compare the hash it lists for the installer with the one PowerShell prints:
+
+```powershell
+Get-FileHash .\Dispa-Setup-<version>.exe -Algorithm SHA256
+```
+
+If you prefer not to install, download `Dispa-<version>-windows-portable.zip`, extract it anywhere and run `Dispa.exe`. This needs neither Python nor tkinter. To run Dispa from the source code instead, follow **Run** below.
+
 ## Run
 
 Clone the repository and start Dispa from the project root:
@@ -66,3 +80,14 @@ Dispa remembers one layout each for **Left**, **Below** and **Right**, for each 
 ```sh
 python -m unittest discover
 ```
+
+## Release
+
+Maintainers: update `version` in `pyproject.toml`, then push a tag named `vX.Y.Z`:
+
+```sh
+git tag vX.Y.Z
+git push origin vX.Y.Z
+```
+
+The **release** workflow builds the Windows installer and the portable zip, tests the installer, and creates a draft release with `SHA256SUMS`. Review the draft on GitHub, then publish it.
