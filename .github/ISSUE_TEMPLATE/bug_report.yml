@@ -1,0 +1,41 @@
+name: Bug report
+description: Dispa did something wrong or crashed.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what Dispa did instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Linux, Windows 11, Windows 10]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Dispa version or commit
+    validations:
+      required: true
+  - type: input
+    id: compositor
+    attributes:
+      label: Compositor (Linux only)
+      placeholder: Hyprland 0.57.2 on Omarchy
+  - type: textarea
+    id: displays
+    attributes:
+      label: Displays
+      description: For each display, its resolution, scaling, rotation and whether it is built in. On Linux, paste the output of `hyprctl monitors -j`.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error message or terminal output
+      render: text
