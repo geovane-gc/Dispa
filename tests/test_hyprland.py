@@ -32,11 +32,11 @@ class ParseMonitorsTests(unittest.TestCase):
         # 2560x1080 turned a quarter (transform 1) is 1080 wide and 2560 tall.
         self.assertEqual((hdmi.name, hdmi.x, hdmi.y, hdmi.width, hdmi.height), ("HDMI-A-1", 0, 0, 1080, 2560))
         self.assertEqual((hdmi.label, hdmi.identity, hdmi.transform, hdmi.is_builtin),
-                         ("LG ULTRAWIDE", "LG Electronics LG ULTRAWIDE 0x00010196", 1, False))
+                         ("LG ULTRAWIDE", "LG Electronics LG ULTRAWIDE 0x00000001", 1, False))
         self.assertEqual(hdmi.physical_mm, (340, 800))
         self.assertEqual((dp.name, dp.x, dp.y, dp.width, dp.height), ("DP-1", 1080, 1060, 1920, 1080))
         self.assertEqual((dp.label, dp.identity, dp.transform, dp.physical_mm),
-                         ("25G64", "Technical Concepts Ltd 25G64 2L519AA007467", 0, (540, 310)))
+                         ("25G64", "Technical Concepts Ltd 25G64 SN0000000002", 0, (540, 310)))
 
     def test_built_in_panel_is_a_laptop_and_scaled_to_logical_size(self):
         raw = monitors()
